@@ -51,3 +51,17 @@ String formatAmount(double value) {
 
 double clampDouble(double value, double min, double max) =>
     math.min(math.max(value, min), max);
+
+/// Formata a data completa em português.
+/// Exemplo: sexta-feira, 27 de novembro de 2026.
+String formatFullDate(DateTime date) {
+  return DateFormat("EEEE, d 'de' MMMM 'de' y", 'pt_BR').format(date);
+}
+
+String formatTime(DateTime dateTime) {
+  return DateFormat('HH:mm').format(dateTime);
+}
+
+String formatDayMonth(DateTime dateTime) {
+  return DateFormat('dd/MM').format(dateTime);
+}

@@ -95,6 +95,10 @@ E execute:
 flutter run --dart-define-from-file=env.json
 ```
 
+### Como gerar o APK
+rode no terminal
+flutter build apk --release --dart-define-from-file=env.json
+
 ## 6. Comandos úteis
 
 | Comando | Finalidade |

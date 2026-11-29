@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../history/history_view.dart';
 
 import '../../data/models/chat_message.dart';
 
@@ -10,17 +11,17 @@ import '../../services/gemini_service.dart';
 
 import 'analyst_controller.dart';
 
-class AnalystScreen extends ConsumerStatefulWidget {
+class AnalystChatView extends ConsumerStatefulWidget {
 
-  const AnalystScreen({super.key});
+  const AnalystChatView({super.key});
 
   @override
 
-  ConsumerState<AnalystScreen> createState() => _AnalystScreenState();
+  ConsumerState<AnalystChatView> createState() => _AnalystChatViewState();
 
 }
 
-class _AnalystScreenState extends ConsumerState<AnalystScreen> {
+class _AnalystChatViewState extends ConsumerState<AnalystChatView> {
 
   final TextEditingController _promptController = TextEditingController();
 
@@ -113,8 +114,6 @@ class _AnalystScreenState extends ConsumerState<AnalystScreen> {
             ),
 
             const Divider(height: 1, color: appBorder),
-            if (state.isSending && state.progress != null && state.progress!.isRecovery)
-              _buildRecoveryIndicator(state.progress!),
 
             Expanded(
 
@@ -148,36 +147,6 @@ class _AnalystScreenState extends ConsumerState<AnalystScreen> {
 
     );
 
-  }
-
-  Widget _buildRecoveryIndicator(GeminiProgress progress) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 2),
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-      decoration: BoxDecoration(
-        color: appAccentStart.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: appAccentEnd.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 13, height: 13,
-            child: CircularProgressIndicator(strokeWidth: 1.7, color: appAccentEnd),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              progress.message,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: appTextSecondary, fontSize: 11),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildHeader(
@@ -1121,4 +1090,59 @@ class _SuggestionTile extends StatelessWidget {
 
   }
 
+}
+
+
+/// Aba Analista IA: histórico de eventos/resumo diário e o chat com o Gemini.
+class AnalystScreen extends StatefulWidget {
+  const AnalystScreen({super.key});
+
+  @override
+  State<AnalystScreen> createState() => _AnalystScreenState();
+}
+
+class _AnalystScreenState extends State<AnalystScreen> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appBackground,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    avatar: const Icon(Icons.history_rounded, size: 18),
+                    label: const Text('Histórico'),
+                    selected: _index == 0,
+                    onSelected: (_) => setState(() => _index = 0),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    avatar: const Icon(Icons.smart_toy_rounded, size: 18),
+                    label: const Text('Chat IA'),
+                    selected: _index == 1,
+                    onSelected: (_) => setState(() => _index = 1),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _index,
+                children: const [
+                  HistoryView(),
+                  AnalystChatView(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
