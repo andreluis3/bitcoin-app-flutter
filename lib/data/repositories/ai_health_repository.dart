@@ -8,7 +8,15 @@ class AiHealthRepository {
 
   Box<dynamic> get _box => Hive.box<dynamic>(boxName);
 
+  /// Garante que a caixa esteja aberta mesmo que o main não a tenha aberto.
+  Future<void> _ensureOpen() async {
+    if (!Hive.isBoxOpen(boxName)) {
+      await Hive.openBox<dynamic>(boxName);
+    }
+  }
+
   Future<void> add(AiHealthEvent event) async {
+    await _ensureOpen();
     await _box.put(event.id, event.toMap());
 
     final entries = _box.values
@@ -35,6 +43,7 @@ class AiHealthRepository {
   }
 
   Future<List<AiHealthEvent>> getRecent({int limit = 30}) async {
+    await _ensureOpen();
     final events = <AiHealthEvent>[];
 
     for (final value in _box.values) {

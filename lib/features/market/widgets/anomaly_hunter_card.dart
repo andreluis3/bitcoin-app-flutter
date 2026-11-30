@@ -48,41 +48,36 @@ class AnomalyHunterCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Flexible(
-                      child: Text(
-                        'Modo Caçador de Anomalias',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        enabled ? 'ATIVADO' : 'DESATIVADO',
-                        style: TextStyle(
-                          color: accent,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Modo Caçador de Anomalias',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    enabled ? 'ATIVADO' : 'DESATIVADO',
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Text(
                   _statusText(state),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: appTextSecondary,
                     fontSize: 12,
@@ -91,6 +86,7 @@ class AnomalyHunterCard extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Switch(
             value: enabled,
             onChanged: state.loaded ? controller.setEnabled : null,
@@ -111,7 +107,9 @@ class AnomalyHunterCard extends ConsumerWidget {
     }
     final analysis = state.lastAnalysis;
     final scanAt = state.lastScanAt;
-    if (analysis == null || scanAt == null) return 'Aguardando a primeira varredura…';
+    if (analysis == null || scanAt == null) {
+      return 'Aguardando a primeira varredura…';
+    }
     return 'Última varredura ${formatTime(scanAt)} · AIS '
         '${analysis.aisScore}/11 · ${analysis.classification.label}';
   }

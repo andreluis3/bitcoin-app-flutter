@@ -41,6 +41,7 @@ flutter:
 
   assets:
     - assets/logo.png
+    - assets/logo_mark.png
     - env.json
 
 flutter_launcher_icons:

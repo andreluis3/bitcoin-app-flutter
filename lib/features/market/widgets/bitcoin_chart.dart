@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -187,9 +186,7 @@ class BitcoinChart extends StatelessWidget {
                               currency: currency,
                             );
 
-                            final date = DateFormat(
-                              'dd/MM/yyyy HH:mm',
-                            ).format(candle.time);
+                            final date = formatFullDateTime(candle.time);
 
                             return LineTooltipItem(
                               '$price\n$date',

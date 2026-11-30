@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/anomaly_event.dart';
 import '../../data/models/bitcoin_price.dart';
+import '../../services/anomaly_interpreter.dart';
 import 'widgets/ais_style.dart';
 
 class AnomalyDetailScreen extends StatelessWidget {
@@ -56,7 +57,7 @@ class AnomalyDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${formatFullDate(event.detectedAt)} — '
+                  '${formatDateNumeric(event.detectedAt)} — '
                   '${formatTime(event.detectedAt)}',
                   style: const TextStyle(
                     color: appTextSecondary,
@@ -70,6 +71,14 @@ class AnomalyDetailScreen extends StatelessWidget {
                   height: 10,
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Card(
+            title: 'Leitura do detector',
+            child: Text(
+              AnomalyInterpreter.describe(event),
+              style: const TextStyle(fontSize: 13, height: 1.4),
             ),
           ),
           const SizedBox(height: 14),

@@ -1,14 +1,15 @@
-
-import 'widgets/anomaly_hunter_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/widgets/pill_selector.dart';
 import '../../data/models/bitcoin_price.dart';
 import 'market_controller.dart';
 import 'widgets/alert_threshold_form.dart';
+import 'widgets/anomaly_hunter_card.dart';
 import 'widgets/bitcoin_chart.dart';
 import 'widgets/bitcoin_price_card.dart';
+import 'widgets/market_header.dart';
 import 'widgets/market_metrics.dart';
 
 class MarketScreen extends ConsumerStatefulWidget {
@@ -164,229 +165,111 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       backgroundColor: appBackground,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: Center(
+            // Em telas largas (tablet) o conteúdo não se estica demais.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                  final narrow = constraints.maxWidth < 380;
-
-                  final periodChips = Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: ['1H', '24H', '7D', '1M', '1Y'].map((period) {
-                      return ChoiceChip(
-                        label: Text(period),
-                        selected: state.selectedPeriod == period,
-                        onSelected: (_) => controller.setPeriod(period),
-                      );
-                    }).toList(),
-                  );
-
-                  if (narrow) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Período',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  MarketHeader(
+                    connecting: state.isLoading && currentPrice.price == 0,
+                    refreshing: state.isLoading,
+                    onRefresh: () => controller.refresh(),
+                  ),
+                  if (state.errorMessage != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: appDanger.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: appDanger.withValues(alpha: 0.2),
                         ),
-                        const SizedBox(height: 10),
-                        periodChips,
-                      ],
-                    );
-                  }
-
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Período',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(child: periodChips),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Atualizar agora',
-                    onPressed: state.isLoading
-                        ? null
-                        : () => controller.refresh(),
-                    icon: const Icon(Icons.refresh_rounded),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: appSuccess.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: appSuccess.withValues(alpha: 0.35),
+                      ),
+                      child: Text(
+                        state.errorMessage!,
+                        style: const TextStyle(color: appDanger, fontSize: 12),
                       ),
                     ),
-                    child: Text(
-                      state.isLoading && currentPrice.price == 0
-                          ? 'Binance: conectando'
-                          : 'API: Binance · 5s',
-                      style: const TextStyle(
-                        color: appSuccess,
-                        fontSize: 11,
-                      ),
-                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  PillSelector<MarketCurrency>(
+                    options: const [
+                      PillOption(MarketCurrency.usd, 'USD'),
+                      PillOption(MarketCurrency.brl, 'BRL'),
+                    ],
+                    selected: state.currency,
+                    onChanged: controller.setCurrency,
                   ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Cotações públicas · atualização automática',
-                      style: TextStyle(
-                        color: appTextSecondary,
-                        fontSize: 11,
-                      ),
+                  const SizedBox(height: 16),
+                  const AnomalyHunterCard(),
+                  const SizedBox(height: 16),
+                  BitcoinPriceCard(
+                    price: currentPrice,
+                    currency: state.currency,
+                    changePercent24h: currentPrice.changePercent24h,
+                    isLoading: state.isLoading && currentPrice.price == 0,
+                  ),
+                  const SizedBox(height: 16),
+                  PillSelector<String>(
+                    options: const [
+                      PillOption('1H', '1H'),
+                      PillOption('24H', '24H'),
+                      PillOption('7D', '7D'),
+                      PillOption('1M', '1M'),
+                      PillOption('1Y', '1Y'),
+                    ],
+                    selected: state.selectedPeriod,
+                    onChanged: controller.setPeriod,
+                  ),
+                  const SizedBox(height: 16),
+                  // Mantém o gráfico visível durante atualizações silenciosas.
+                  if (state.chartData.isEmpty && state.isLoading)
+                    const SizedBox(
+                      height: 210,
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else
+                    BitcoinChart(
+                      candles: state.chartData,
+                      currency: state.currency,
                     ),
+                  const SizedBox(height: 16),
+                  MarketMetrics(
+                    maxPrice: state.chartData.isEmpty
+                        ? 0
+                        : state.chartData
+                            .map((c) => c.high)
+                            .reduce((a, b) => a > b ? a : b),
+                    minPrice: state.chartData.isEmpty
+                        ? 0
+                        : state.chartData
+                            .map((c) => c.low)
+                            .reduce((a, b) => a < b ? a : b),
+                    volume: state.chartData.fold(
+                      0.0,
+                      (sum, candle) => sum + candle.volume,
+                    ),
+                    currency: state.currency,
+                  ),
+                  const SizedBox(height: 16),
+                  AlertThresholdForm(
+                    upperController: upperController,
+                    lowerController: lowerController,
+                    upperLimit: state.upperLimit,
+                    lowerLimit: state.lowerLimit,
+                    onSave: () {
+                      if (!_isSaving) {
+                        _saveLimits(controller);
+                      }
+                    },
                   ),
                 ],
               ),
-              if (state.errorMessage != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: appDanger.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: appDanger.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Text(
-                    state.errorMessage!,
-                    style: const TextStyle(
-                      color: appDanger,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              SegmentedButton<MarketCurrency>(
-                selectedIcon: null,
-                segments: const [
-                  ButtonSegment(
-                    value: MarketCurrency.usd,
-                    label: Text('USD'),
-                  ),
-                  ButtonSegment(
-                    value: MarketCurrency.brl,
-                    label: Text('BRL'),
-                  ),
-                ],
-                selected: {state.currency},
-                onSelectionChanged: (selection) {
-                  if (selection.isNotEmpty) {
-                    controller.setCurrency(selection.first);
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              const AnomalyHunterCard(),
-              const SizedBox(height: 16),
-              BitcoinPriceCard(
-                price: currentPrice,
-                currency: state.currency,
-                changePercent24h: currentPrice.changePercent24h,
-                isLoading: state.isLoading && currentPrice.price == 0,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Text(
-                    'Período',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: ['1H', '24H', '7D', '1M', '1Y']
-                        .map((period) {
-                      return ChoiceChip(
-                        label: Text(period),
-                        selected: state.selectedPeriod == period,
-                        onSelected: (_) => controller.setPeriod(period),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Mantém o gráfico visível durante atualizações silenciosas.
-              if (state.chartData.isEmpty && state.isLoading)
-                const SizedBox(
-                  height: 210,
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else
-                BitcoinChart(
-                  candles: state.chartData,
-                  currency: state.currency,
-                ),
-              const SizedBox(height: 16),
-              MarketMetrics(
-                maxPrice: state.chartData.isEmpty
-                    ? 0
-                    : state.chartData
-                        .map((c) => c.high)
-                        .reduce((a, b) => a > b ? a : b),
-                minPrice: state.chartData.isEmpty
-                    ? 0
-                    : state.chartData
-                        .map((c) => c.low)
-                        .reduce((a, b) => a < b ? a : b),
-                volume: state.chartData.fold(
-                  0.0,
-                  (sum, candle) => sum + candle.volume,
-                ),
-                currency: state.currency,
-              ),
-              const SizedBox(height: 16),
-              AlertThresholdForm(
-              upperController: upperController,
-              lowerController: lowerController,
-              upperLimit: state.upperLimit,
-              lowerLimit: state.lowerLimit,
-              onSave: () {
-                if (!_isSaving) {
-                  _saveLimits(controller);
-                }
-              },
             ),
-            const SizedBox(height: 16),
-            ],
           ),
         ),
       ),

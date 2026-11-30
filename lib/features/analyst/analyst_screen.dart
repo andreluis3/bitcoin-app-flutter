@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/widgets/pill_selector.dart';
 import '../history/history_view.dart';
 
 import '../../data/models/chat_message.dart';
@@ -1113,25 +1114,17 @@ class _AnalystScreenState extends State<AnalystScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Row(
-                children: [
-                  ChoiceChip(
-                    avatar: const Icon(Icons.history_rounded, size: 18),
-                    label: const Text('Histórico'),
-                    selected: _index == 0,
-                    onSelected: (_) => setState(() => _index = 0),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    avatar: const Icon(Icons.smart_toy_rounded, size: 18),
-                    label: const Text('Chat IA'),
-                    selected: _index == 1,
-                    onSelected: (_) => setState(() => _index = 1),
-                  ),
+              child: PillSelector<int>(
+                options: const [
+                  PillOption(0, 'Histórico', icon: Icons.history_rounded),
+                  PillOption(1, 'Chat IA', icon: Icons.smart_toy_rounded),
                 ],
+                selected: _index,
+                onChanged: (value) => setState(() => _index = value),
               ),
             ),
             Expanded(
+              // IndexedStack mantém o chat vivo (estado e conversa) ao alternar.
               child: IndexedStack(
                 index: _index,
                 children: const [

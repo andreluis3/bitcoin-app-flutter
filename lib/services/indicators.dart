@@ -28,3 +28,32 @@ double? computeRsi(List<double> closes, {int period = 14}) {
   final rs = avgGain / avgLoss;
   return 100 - 100 / (1 + rs);
 }
+
+/// Mediana. Retorna 0 para lista vazia.
+double median(List<double> values) {
+  if (values.isEmpty) return 0;
+  final sorted = [...values]..sort();
+  final mid = sorted.length ~/ 2;
+  return sorted.length.isOdd ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/// Desvio-padrão robusto: 1,4826 x MAD (desvio absoluto mediano).
+/// Equivale ao desvio-padrão em dados normais, mas um candle extremo na
+/// janela quase não o afeta.
+double robustSigma(List<double> values, {double? centre}) {
+  if (values.length < 2) return 0;
+  final c = centre ?? median(values);
+  final deviations = [for (final v in values) (v - c).abs()];
+  return 1.4826 * median(deviations);
+}
+
+/// Média descartando a fração [trimTop] dos maiores valores, para que um
+/// pico antigo de volume/amplitude não "esconda" uma anomalia nova.
+double trimmedMean(List<double> values, {double trimTop = 0.1}) {
+  if (values.isEmpty) return 0;
+  final sorted = [...values]..sort();
+  final drop = (sorted.length * trimTop).ceil();
+  final keep = sorted.length - drop;
+  final used = keep >= 1 ? sorted.sublist(0, keep) : sorted;
+  return used.reduce((a, b) => a + b) / used.length;
+}

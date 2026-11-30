@@ -51,7 +51,7 @@ class AnomalyHistoryTile extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  formatDayMonth(event.detectedAt),
+                                  formatDayMonthShort(event.detectedAt),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13,
